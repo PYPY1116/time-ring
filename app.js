@@ -1408,15 +1408,20 @@ function updateInstallUI() {
 }
 
 async function triggerInstallPrompt() {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
+  if (!deferredInstallPrompt) {
+    showToast('請改用 Chrome 右上角「⋮」→「加到主畫面」→「安裝」', 3600);
+    return;
+  }
   try {
+    deferredInstallPrompt.prompt();
     const choice = await deferredInstallPrompt.userChoice;
     if (choice && choice.outcome === 'accepted') {
       showToast('正在安裝「時環」到你的裝置');
+    } else {
+      showToast('已取消安裝');
     }
   } catch {
-    // Ignore
+    showToast('請改用 Chrome 右上角「⋮」→「加到主畫面」→「安裝」', 3600);
   }
   deferredInstallPrompt = null;
   updateInstallUI();
