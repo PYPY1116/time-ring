@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="116" fill="#FAF9F6"/>
+  <circle cx="256" cy="256" r="154" fill="none" stroke="#EDE8E0" stroke-width="56"/>
+  <!-- Sleep 00-07 -->
+  <path d="M256 102 A154 154 0 0 1 404.8 295.9" fill="none" stroke="#6B8CAE" stroke-width="56" stroke-linecap="butt"/>
+  <!-- Work 09-17 -->
+  <path d="M364.9 364.9 A154 154 0 0 1 107.2 295.9" fill="none" stroke="#D97757" stroke-width="56" stroke-linecap="butt"/>
+  <!-- Exercise/Study -->
+  <path d="M107.2 295.9 A154 154 0 0 1 147.1 147.1" fill="none" stroke="#5B9A78" stroke-width="56" stroke-linecap="butt"/>
+  <!-- Leisure -->
+  <path d="M147.1 147.1 A154 154 0 0 1 256 102" fill="none" stroke="#7C6BA6" stroke-width="56" stroke-linecap="butt"/>
+  <!-- Center dial ticks -->
+  <line x1="256" y1="160" x2="256" y2="178" stroke="#1F1E1C" stroke-width="8" stroke-linecap="round"/>
+  <line x1="352" y1="256" x2="334" y2="256" stroke="#1F1E1C" stroke-width="8" stroke-linecap="round"/>
+  <line x1="256" y1="352" x2="256" y2="334" stroke="#1F1E1C" stroke-width="8" stroke-linecap="round"/>
+  <line x1="160" y1="256" x2="178" y2="256" stroke="#1F1E1C" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="14" fill="#1F1E1C"/>
+  <line x1="256" y1="256" x2="306" y2="210" stroke="#1F1E1C" stroke-width="10" stroke-linecap="round"/>
+</svg>

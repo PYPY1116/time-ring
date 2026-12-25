@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF9F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="時環" />
+  <meta name="description" content="時環 TimeRing：以 24 小時單圓或雙 12 小時圓盤，搭配定時回顧提醒，直覺紀錄並統計每日、每週、每月、每年的時間分配。" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <title>時環 TimeRing — 視覺化時間分配</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="brand" id="brandBtn" aria-label="回到今日">
+          <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+            <circle cx="16" cy="16" r="11" fill="none" stroke="#ECE6DC" stroke-width="5"/>
+            <path d="M16 5 A11 11 0 0 1 26.6 18.8" fill="none" stroke="#6B8CAE" stroke-width="5"/>
+            <path d="M23.8 23.8 A11 11 0 0 1 5.4 18.8" fill="none" stroke="#D97757" stroke-width="5"/>
+            <path d="M5.4 18.8 A11 11 0 0 1 16 5" fill="none" stroke="#5B9A78" stroke-width="5"/>
+            <line x1="16" y1="16" x2="20" y2="12" stroke="#1F1E1C" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="16" cy="16" r="1.8" fill="#1F1E1C"/>
+          </svg>
+          <span class="brand-title">時環</span>
+          <span class="brand-sub">TimeRing</span>
+        </button>
+
+        <nav class="desktop-nav" aria-label="主選單">
+          <button type="button" class="nav-pill is-active" data-tab="today">今日</button>
+          <button type="button" class="nav-pill" data-tab="stats">統計</button>
+          <button type="button" class="nav-pill" data-tab="settings">設定</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="reminder-pill" id="reminderPill" title="下次定時回顧提醒">
+            <span class="reminder-dot" id="reminderDot"></span>
+            <span class="reminder-countdown tabular" id="reminderCountdown">30:00</span>
+            <button type="button" class="reminder-pill-btn" id="triggerCheckinBtn" title="立即跳出回顧視窗">回顧</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+      <!-- ==================== TODAY VIEW ==================== -->
+      <section id="view-today" class="view-section is-active" aria-label="今日時間盤">
+        <!-- Toolbar: Date Nav + Clock Mode Switch -->
+        <div class="view-toolbar">
+          <div class="date-nav">
+            <button type="button" class="icon-btn" id="prevDayBtn" aria-label="前一天">‹</button>
+            <h1 class="date-heading" id="todayDateHeading">今天</h1>
+            <button type="button" class="icon-btn" id="nextDayBtn" aria-label="後一天">›</button>
+            <button type="button" class="ghost-btn is-small" id="goTodayBtn">回到今天</button>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="segmented" role="tablist" aria-label="圓盤模式">
+              <button type="button" class="seg-btn is-active" data-clock-mode="24h">24 小時單圓</button>
+              <button type="button" class="seg-btn" data-clock-mode="dual12h">雙 12 小時圓</button>
+            </div>
+            <button type="button" class="primary-btn" id="quickAddBtn">＋ 補記時段</button>
+          </div>
+        </div>
+
+        <div class="today-grid">
+          <!-- Left: Interactive Clock Card -->
+          <div class="card clock-card">
+            <div class="clock-card-head">
+              <span class="hint-text">點擊或拖曳圓盤空白處新增，點擊色塊即可編輯</span>
+              <span class="hover-chip" id="clockHoverChip" hidden></span>
+            </div>
+            <div id="clockContainer" class="clock-container"></div>
+            <div class="clock-card-foot">
+              <div class="mini-legend" id="quickCategoryBar"></div>
+            </div>
+          </div>
+
+          <!-- Right: Proportion Breakdown Card -->
+          <div class="card breakdown-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">時間比例分配</h2>
+                <p class="card-subtitle" id="todaySummarySub">已記錄 0 小時</p>
+              </div>
+              <div class="segmented is-compact" role="tablist" aria-label="比例計算基準">
+                <button type="button" class="seg-btn is-active" data-ratio-base="24h">÷ 24h</button>
+                <button type="button" class="seg-btn" data-ratio-base="logged">÷ 已記錄</button>
+              </div>
+            </div>
+
+            <div class="breakdown-list" id="todayBreakdownList"></div>
+
+            <div class="breakdown-footer" id="unloggedRow"></div>
+          </div>
+        </div>
+
+        <!-- Timeline Card -->
+        <div class="card timeline-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">今日行程明細</h2>
+              <p class="card-subtitle" id="timelineSubtitle">共 0 筆紀錄</p>
+            </div>
+            <button type="button" class="ghost-btn is-small" id="addEntryFromListBtn">＋ 新增</button>
+          </div>
+          <div class="timeline-list" id="todayTimelineList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== STATS VIEW ==================== -->
+      <section id="view-stats" class="view-section" aria-label="時間統計">
+        <div class="view-toolbar">
+          <div class="date-nav">
+            <button type="button" class="icon-btn" id="statsPrevBtn" aria-label="上一期">‹</button>
+            <h1 class="date-heading" id="statsHeading">本週統計</h1>
+            <button type="button" class="icon-btn" id="statsNextBtn" aria-label="下一期">›</button>
+            <button type="button" class="ghost-btn is-small" id="statsCurrentBtn">本期</button>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="統計範圍">
+            <button type="button" class="seg-btn is-active" data-stats-range="week">每週</button>
+            <button type="button" class="seg-btn" data-stats-range="month">每月</button>
+            <button type="button" class="seg-btn" data-stats-range="year">每年</button>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="kpi-grid" id="statsKpiGrid"></div>
+
+        <!-- Main Stats Grid -->
+        <div class="stats-main-grid">
+          <div class="card stats-chart-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="statsChartTitle">每日時間分佈</h2>
+                <p class="card-subtitle" id="statsChartSub">點擊任一天可直接檢視當天 24 小時圓盤</p>
+              </div>
+              <div id="statsFilterWrap" hidden>
+                <select id="yearHeatmapFilter" class="select-input" aria-label="篩選活動類別"></select>
+              </div>
+            </div>
+            <div id="statsPrimaryChart"></div>
+            <div id="statsSecondaryWrap" hidden>
+              <div class="subchart-divider"></div>
+              <div class="subchart-head">
+                <h3 class="subchart-title">年度時間熱力圖</h3>
+                <span class="hint-text">顏色越深代表該日時間越長</span>
+              </div>
+              <div id="statsHeatmapChart"></div>
+            </div>
+          </div>
+
+          <div class="card stats-breakdown-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">類別佔比</h2>
+                <p class="card-subtitle" id="statsBreakdownSub">含時數、百分比與分數</p>
+              </div>
+            </div>
+            <div class="donut-center-wrap" id="statsDonutChart"></div>
+            <div class="breakdown-list" id="statsBreakdownList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS VIEW ==================== -->
+      <section id="view-settings" class="view-section" aria-label="設定">
+        <div class="view-toolbar">
+          <h1 class="date-heading">設定與類別管理</h1>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Reminder Card -->
+          <div class="card settings-card">
+            <h2 class="card-title">定時回顧提醒</h2>
+            <p class="card-subtitle">每隔一段時間跳出視窗，詢問你這段時間完成了什麼</p>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">啟用定時提醒</div>
+                <div class="setting-desc">關閉後仍可隨時手動點擊「回顧」或圓盤補記</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingReminderEnabled" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row is-column">
+              <div class="setting-label">提醒間隔</div>
+              <div class="chip-group" id="intervalChipGroup">
+                <button type="button" class="chip-btn" data-interval="15">15 分鐘</button>
+                <button type="button" class="chip-btn" data-interval="30">30 分鐘</button>
+                <button type="button" class="chip-btn" data-interval="45">45 分鐘</button>
+                <button type="button" class="chip-btn" data-interval="60">60 分鐘</button>
+                <button type="button" class="chip-btn" data-interval="90">90 分鐘</button>
+                <button type="button" class="chip-btn" data-interval="120">2 小時</button>
+              </div>
+              <div class="inline-field">
+                <label for="customIntervalInput" class="hint-text">自訂分鐘：</label>
+                <input type="number" id="customIntervalInput" class="text-input is-narrow" min="5" max="360" step="5" />
+                <button type="button" class="ghost-btn is-small" id="applyCustomIntervalBtn">套用</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">勿擾時段（睡眠不提醒）</div>
+                <div class="setting-desc">此區間內暫停跳出提醒</div>
+              </div>
+              <div class="time-range-inline">
+                <input type="time" id="settingQuietStart" class="time-input" />
+                <span>至</span>
+                <input type="time" id="settingQuietEnd" class="time-input" />
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">提醒提示音</div>
+                <div class="setting-desc">提醒時播放柔和的短提示音</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingSoundEnabled" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">瀏覽器系統通知</div>
+                <div class="setting-desc" id="notifStatusDesc">開啟後，即使切換分頁也能收到系統通知</div>
+              </div>
+              <button type="button" class="ghost-btn is-small" id="enableNotifBtn">開啟通知</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">立即測試提醒流程</div>
+                <div class="setting-desc">馬上跳出回顧視窗，體驗記錄操作</div>
+              </div>
+              <button type="button" class="primary-btn is-small" id="testCheckinBtn">模擬提醒</button>
+            </div>
+          </div>
+
+          <!-- Categories Card -->
+          <div class="card settings-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">活動類別管理</h2>
+                <p class="card-subtitle">自訂你的時間分類與代表色</p>
+              </div>
+              <button type="button" class="primary-btn is-small" id="addCategoryBtn">＋ 新增類別</button>
+            </div>
+            <div class="categories-manage-list" id="categoriesManageList"></div>
+          </div>
+
+          <!-- Data Card -->
+          <div class="card settings-card is-span-2">
+            <h2 class="card-title">資料管理與備份</h2>
+            <p class="card-subtitle">所有紀錄均儲存於你的裝置瀏覽器中（離線可用，隱私安全）</p>
+
+            <div class="data-actions-row">
+              <button type="button" class="ghost-btn" id="exportCsvBtn">匯出 CSV（試算表）</button>
+              <button type="button" class="ghost-btn" id="exportJsonBtn">匯出 JSON 備份</button>
+              <label class="ghost-btn file-btn">
+                匯入 JSON 備份
+                <input type="file" id="importJsonInput" accept="application/json" hidden />
+              </label>
+              <button type="button" class="ghost-btn" id="reloadDemoBtn">重新載入示範資料</button>
+              <button type="button" class="danger-btn" id="clearAllDataBtn">清空所有資料</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="行動選單">
+      <button type="button" class="mobile-nav-btn is-active" data-tab="today">
+        <span class="mobile-nav-icon">◔</span>
+        <span>今日</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-tab="stats">
+        <span class="mobile-nav-icon">▤</span>
+        <span>統計</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-tab="settings">
+        <span class="mobile-nav-icon">⚙</span>
+        <span>設定</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== CHECK-IN REMINDER MODAL ==================== -->
+  <div class="modal-backdrop" id="checkinModal" hidden aria-modal="true" role="dialog" aria-labelledby="checkinModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-eyebrow">定時回顧</span>
+          <h2 class="modal-title" id="checkinModalTitle">這段時間完成了哪些事情？</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="checkinModal" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="checkin-range-bar">
+        <input type="time" id="checkinStartInput" class="time-input" />
+        <span>至</span>
+        <input type="time" id="checkinEndInput" class="time-input" />
+        <span class="range-dur-pill tabular" id="checkinDurLabel">30 分鐘</span>
+      </div>
+
+      <p class="hint-text">可單選（一鍵完成）或多選（系統會平均分配時長，也能微調比例）</p>
+      <div class="category-pick-grid" id="checkinCategoryGrid"></div>
+
+      <div id="checkinSplitWrap" class="split-alloc-wrap" hidden></div>
+
+      <div class="field-block">
+        <label for="checkinNoteInput" class="field-label">簡單記一句（選填）</label>
+        <input type="text" id="checkinNoteInput" class="text-input" placeholder="例如：完成提案簡報、回覆信件..." />
+      </div>
+
+      <div class="modal-foot is-split">
+        <div class="modal-foot-left">
+          <button type="button" class="ghost-btn is-small" id="snoozeCheckinBtn">稍後 5 分鐘</button>
+          <button type="button" class="ghost-btn is-small" id="skipCheckinBtn">略過</button>
+        </div>
+        <button type="button" class="primary-btn" id="saveCheckinBtn">儲存這段紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / EDIT ENTRY MODAL ==================== -->
+  <div class="modal-backdrop" id="entryModal" hidden aria-modal="true" role="dialog" aria-labelledby="entryModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-eyebrow" id="entryModalDateLabel">今日</span>
+          <h2 class="modal-title" id="entryModalTitle">新增時段紀錄</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="entryModal" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="checkin-range-bar">
+        <input type="time" id="entryStartInput" class="time-input" />
+        <span>至</span>
+        <input type="time" id="entryEndInput" class="time-input" />
+        <span class="range-dur-pill tabular" id="entryDurLabel">1 小時</span>
+      </div>
+
+      <div class="chip-group is-tight" id="entryQuickDurations">
+        <button type="button" class="chip-btn is-small" data-add-dur="30">30 分</button>
+        <button type="button" class="chip-btn is-small" data-add-dur="60">1 小時</button>
+        <button type="button" class="chip-btn is-small" data-add-dur="90">1.5 小時</button>
+        <button type="button" class="chip-btn is-small" data-add-dur="120">2 小時</button>
+        <button type="button" class="chip-btn is-small" data-add-dur="180">3 小時</button>
+      </div>
+
+      <div class="field-block">
+        <div class="field-label-row">
+          <span class="field-label">活動類別（可多選拆分時段）</span>
+        </div>
+        <div class="category-pick-grid" id="entryCategoryGrid"></div>
+      </div>
+
+      <div id="entrySplitWrap" class="split-alloc-wrap" hidden></div>
+
+      <div class="field-block">
+        <label for="entryNoteInput" class="field-label">備註（選填）</label>
+        <input type="text" id="entryNoteInput" class="text-input" placeholder="記下完成了什麼、當下專注狀態..." />
+      </div>
+
+      <div class="modal-foot is-split">
+        <button type="button" class="danger-btn is-small" id="deleteEntryBtn" hidden>刪除此筆</button>
+        <div class="modal-foot-right">
+          <button type="button" class="ghost-btn" data-close-modal="entryModal">取消</button>
+          <button type="button" class="primary-btn" id="saveEntryBtn">儲存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CATEGORY MODAL ==================== -->
+  <div class="modal-backdrop" id="categoryModal" hidden aria-modal="true" role="dialog" aria-labelledby="categoryModalTitle">
+    <div class="modal-card is-narrow">
+      <div class="modal-head">
+        <h2 class="modal-title" id="categoryModalTitle">新增活動類別</h2>
+        <button type="button" class="icon-btn" data-close-modal="categoryModal" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="field-block">
+        <label for="categoryNameInput" class="field-label">類別名稱</label>
+        <input type="text" id="categoryNameInput" class="text-input" placeholder="例如：閱讀、冥想、陪伴家人" maxlength="12" />
+      </div>
+
+      <div class="field-block">
+        <span class="field-label">選擇代表色</span>
+        <div class="color-swatch-grid" id="categoryColorGrid"></div>
+      </div>
+
+      <div class="modal-foot is-split">
+        <button type="button" class="danger-btn is-small" id="deleteCategoryBtn" hidden>刪除類別</button>
+        <div class="modal-foot-right">
+          <button type="button" class="ghost-btn" data-close-modal="categoryModal">取消</button>
+          <button type="button" class="primary-btn" id="saveCategoryBtn">儲存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
