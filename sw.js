@@ -1,4 +1,4 @@
-const CACHE_NAME = 'timering-cache-v3';
+const CACHE_NAME = 'timering-cache-v4';
 const ASSETS = [
   './',
   './index.html',
