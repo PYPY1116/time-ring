@@ -51,6 +51,18 @@
 
     <!-- Main Content -->
     <main class="main-container">
+      <!-- PWA Install Banner (auto-shows when Android Chrome allows one-tap install) -->
+      <div class="install-banner" id="installBanner" hidden>
+        <div class="install-banner-text">
+          <strong>安裝「時環」到手機桌面</strong>
+          <span>全螢幕操作、離線也能記錄時間</span>
+        </div>
+        <div class="install-banner-actions">
+          <button type="button" class="primary-btn is-small" id="installBannerBtn">安裝 App</button>
+          <button type="button" class="icon-btn is-small" id="dismissInstallBannerBtn" aria-label="關閉提示">✕</button>
+        </div>
+      </div>
+
       <!-- ==================== TODAY VIEW ==================== -->
       <section id="view-today" class="view-section is-active" aria-label="今日時間盤">
         <!-- Toolbar: Date Nav + Clock Mode Switch -->
@@ -268,6 +280,14 @@
           <div class="card settings-card is-span-2">
             <h2 class="card-title">資料管理與備份</h2>
             <p class="card-subtitle">所有紀錄均儲存於你的裝置瀏覽器中（離線可用，隱私安全）</p>
+
+            <div class="setting-row install-setting-row">
+              <div>
+                <div class="setting-label">安裝到手機桌面（PWA）</div>
+                <div class="setting-desc" id="installStatusDesc">使用 Chrome 開啟時，可直接安裝成獨立 App（或點選右上角「⋮」→「加到主畫面」→「安裝」）。</div>
+              </div>
+              <button type="button" class="primary-btn is-small" id="installSettingsBtn" hidden>安裝 App</button>
+            </div>
 
             <div class="data-actions-row">
               <button type="button" class="ghost-btn" id="exportCsvBtn">匯出 CSV（試算表）</button>
