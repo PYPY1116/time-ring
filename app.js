@@ -61,6 +61,8 @@ let categorySelectedColor = CATEGORY_COLOR_SWATCHES[0];
 let reminderTimerId = null;
 let reminderModalOpen = false;
 let clockMinuteKey = Math.floor(Date.now() / 60000);
+let deferredInstallPrompt = null;
+let installBannerDismissed = false;
 
 // ---------------- DOM Utility Helpers ----------------
 
@@ -1371,6 +1373,53 @@ function bindEvents() {
       ['checkinModal', 'entryModal', 'categoryModal'].forEach(closeModal);
     }
   });
+
+  // PWA install prompt handlers
+  $('installBannerBtn')?.addEventListener('click', triggerInstallPrompt);
+  $('installSettingsBtn')?.addEventListener('click', triggerInstallPrompt);
+  $('dismissInstallBannerBtn')?.addEventListener('click', () => {
+    installBannerDismissed = true;
+    $('installBanner').hidden = true;
+  });
+}
+
+function updateInstallUI() {
+  const banner = $('installBanner');
+  const settingsBtn = $('installSettingsBtn');
+  const desc = $('installStatusDesc');
+  const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  if (isStandalone) {
+    if (banner) banner.hidden = true;
+    if (settingsBtn) settingsBtn.hidden = true;
+    if (desc) desc.textContent = '目前已在獨立 App 模式中執行 ✓';
+    return;
+  }
+
+  if (deferredInstallPrompt) {
+    if (banner && !installBannerDismissed) banner.hidden = false;
+    if (settingsBtn) settingsBtn.hidden = false;
+    if (desc) desc.textContent = '偵測到此裝置可直接安裝「時環」，點擊右側按鈕立即加入桌面。';
+  } else {
+    if (banner) banner.hidden = true;
+    if (settingsBtn) settingsBtn.hidden = true;
+    if (desc) desc.textContent = '若未出現按鈕，請在 Chrome 點選右上角「⋮」→「加到主畫面」→「安裝」（iPhone 請用 Safari 分享 →「加入主畫面」）。';
+  }
+}
+
+async function triggerInstallPrompt() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  try {
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice && choice.outcome === 'accepted') {
+      showToast('正在安裝「時環」到你的裝置');
+    }
+  } catch {
+    // Ignore
+  }
+  deferredInstallPrompt = null;
+  updateInstallUI();
 }
 
 // ---------------- INIT ----------------
@@ -1382,12 +1431,25 @@ function init() {
   bindEvents();
   renderToday();
   updateReminderPill();
+  updateInstallUI();
 
   if (reminderTimerId) clearInterval(reminderTimerId);
   reminderTimerId = setInterval(tickReminder, 1000);
 
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallUI();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    updateInstallUI();
+    showToast('已成功安裝「時環」App！');
+  });
+
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   }
 }
 
