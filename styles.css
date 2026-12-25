@@ -257,6 +257,48 @@ button {
   color: var(--ink);
 }
 
+.icon-btn.is-small {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+
+.install-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.install-banner[hidden] {
+  display: none;
+}
+
+.install-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.install-banner-text span {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.install-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .primary-btn {
   display: inline-flex;
   align-items: center;
