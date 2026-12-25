@@ -1,10 +1,12 @@
 {
+  "id": "/time-ring/",
   "name": "時環 TimeRing — 視覺化時間分配",
   "short_name": "時環",
   "description": "以 24 小時單圓 / 雙 12 小時圓盤與定時回顧提醒，輕鬆記錄與統計每日、每週、每月、每年的時間分配。",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#FAF9F6",
   "theme_color": "#FAF9F6",
   "lang": "zh-Hant",
@@ -13,18 +15,25 @@
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
